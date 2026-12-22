@@ -1,0 +1,4 @@
+allowBuilds:
+  esbuild: false
+  # 直接用随包提供的 N-API 预编译产物，不在本机编译。
+  node-pty: false

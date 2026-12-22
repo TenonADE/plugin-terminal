@@ -1,0 +1,25 @@
+{
+  "id": "terminal",
+  "name": { "zh": "终端", "en": "Terminal" },
+  "description": {
+    "zh": "在任务使用的文件夹里打开终端，自己运行命令。",
+    "en": "Open a terminal in the folder a task uses and run commands yourself."
+  },
+  "version": "0.1.0",
+  "api": 1,
+  "entry": "dist/main.mjs",
+  "activation": "onDemand",
+  "contributes": {
+    "panels": [
+      {
+        "id": "terminal",
+        "title": { "zh": "终端", "en": "Terminal" },
+        "icon": "terminal",
+        "kind": "web",
+        "entry": "ui/index.html",
+        "multiple": true,
+        "requires": "project"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="./main.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header>
+      <span id="cwd"></span>
+      <button id="find" class="icon"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25" /><path d="m10.2 10.2 3.3 3.3" /></svg></button>
+      <button id="clear" class="icon"><svg viewBox="0 0 16 16"><path d="m6.2 12.9-3.6-3.6 6.3-6.3 4.4 4.4-5.5 5.5zM5.5 6.4l4.4 4.4M6.2 12.9h7.3" /></svg></button>
+    </header>
+    <main><div id="screen"></div></main>
+    <form id="search" hidden>
+      <input id="query" autocomplete="off" spellcheck="false" />
+      <output id="matches"></output>
+      <button id="previous" type="button" class="icon"><svg viewBox="0 0 16 16"><path d="m4 10 4-4 4 4" /></svg></button>
+      <button id="next" type="button" class="icon"><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></svg></button>
+      <button id="done" type="button" class="icon"><svg viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg></button>
+    </form>
+    <footer id="ended" role="status" hidden><span id="reason"></span><button id="restart"></button></footer>
+  </body>
+</html>
