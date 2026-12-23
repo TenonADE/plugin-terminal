@@ -61,6 +61,7 @@ function render() {
     $(id).title = text[id];
     $(id).ariaLabel = text[id];
   }
+  term.textarea!.ariaLabel = text.input;
   query.placeholder = query.ariaLabel = text.query;
   $("restart").textContent = text.restart;
   const exit = state?.exit;

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -288,7 +288,12 @@ test("终端 · daemon 用 Electron 自带的 Node 运行，窄窗口和英文�
       expect(await file(join(project, "node"))).toMatch(/^none .*Electron$/);
       await expect(web(page).getByRole("status").filter({ hasText: "退出码 0" })).toBeVisible();
 
-      writeFileSync(join(home, "profile/settings.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(home, "profile/settings.json"), "utf8")), language: "en" }));
+      // 切换语言时，读屏标签跟着变。
+      const label = page.locator("aside iframe").contentFrame().locator(".xterm-helper-textarea");
+      await expect(label).toHaveAttribute("aria-label", "终端输入");
+      await page.getByRole("button", { name: "设置", exact: true }).click();
+      await page.locator("select").filter({ hasText: "English" }).selectOption({ label: "English" });
+      await expect(label).toHaveAttribute("aria-label", "Terminal input");
       const english = await start();
       await app().evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setContentSize(800, 640));
       const frame = english.getByRole("complementary").locator("iframe").first().contentFrame();
