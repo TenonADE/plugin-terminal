@@ -332,6 +332,9 @@ test("终端 · 已配对的电脑，远端重启后重新开始", async () => {
       await page.keyboard.press("Meta+Backslash");
       await sidebar(page).getByRole("button", { name: "终端" }).click();
       await shows(page, /remote ❯/);
+      // 标题写明在哪台电脑上，本机的不写。
+      const tab = sidebar(page).getByRole("tab");
+      await expect(tab).toHaveText(new RegExp(`^${hostname()} · .`));
       await type(page, "echo $$ > pid; echo 远端");
       const pid = await file(join(project, "pid"));
       await shot(page, "remote");

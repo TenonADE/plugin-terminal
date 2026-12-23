@@ -41,11 +41,18 @@ try {
 }
 
 let state: State | undefined;
+/** 终端开在别的电脑上时才有，标题里写明，免得在错误的电脑上运行命令。 */
+let computer: string | undefined;
 const size = () => ({ cols: term.cols, rows: term.rows });
 
 function restart() {
   send({ type: "restart", ...size() });
   term.focus();
+}
+
+function rename() {
+  const title = state?.title ?? "";
+  panel.update({ title: computer ? `${computer} · ${title || words[panel.environment.locale].terminal}` : title });
 }
 
 function render() {
@@ -65,6 +72,8 @@ panel.onEnvironment(environment => {
   term.options.theme = terminalTheme(environment);
   term.options.fontFamily = fontFamily();
   render();
+  // 本机的标题没有随语言变化的文字，由桌面端显示。
+  if (computer) rename();
   if (!$("search").hidden) find(true);
 });
 
@@ -73,8 +82,10 @@ panel.onMessage(payload => {
   // 画到屏幕上才算收下，插件据此控制输出速度。
   if (message.type === "data") return new Promise(resolve => term.write(message.data, resolve));
   if (message.terminalId !== state?.terminalId) panel.update({ state: { terminalId: message.terminalId } });
-  if (message.title !== state?.title || message.busy !== state?.busy) panel.update({ title: message.title, confirmClose: message.busy });
+  const previous = state;
   state = message;
+  if (message.title !== previous?.title) rename();
+  if (message.busy !== previous?.busy) panel.update({ confirmClose: message.busy });
   render();
 });
 
@@ -147,6 +158,7 @@ window.addEventListener("keydown", event => {
 
 render();
 const { context, state: saved } = await panel.ready;
+if (context.computer && !context.computer.local) computer = context.computer.name;
 // 整行从右向左排，只为在左边省略。前后的标记让路径本身保持原样。
 $("cwd").textContent = `\u2066${context.cwd}\u2069`;
 $("cwd").title = context.cwd!;
