@@ -48,6 +48,7 @@ export class Terminal {
   private parsing = 0;
   private paused = false;
   private checking?: NodeJS.Timeout;
+  private watching?: NodeJS.Timeout;
   private closing?: Promise<void>;
   private title = "";
   private program = "";
@@ -224,7 +225,7 @@ export class Terminal {
     if (!this.closing) this.options.onBusy();
   }
 
-  /** 断开面板后仍跟踪前台程序，静默退出时也要解除忙碌。 */
+  /** 输入输出之后看一次前台程序。有程序在跑时每 3 秒再看一次，它不出声就退出也能解除忙碌。 */
   private check() {
     if (!this.pty || this.closing || this.checking) return;
     this.checking = setTimeout(async () => {
@@ -232,7 +233,8 @@ export class Terminal {
       const busy = !!pty && await foreground(pty.pid) !== pty.pid;
       this.checking = undefined;
       if (this.pty !== pty || this.closing) return;
-      if (busy) this.check();
+      clearTimeout(this.watching);
+      if (busy) this.watching = setTimeout(() => this.check(), 3000);
       const program = busy ? pty!.process : "";
       if (busy === this.busy && program === this.program) return;
       this.setBusy(busy);
@@ -248,6 +250,7 @@ export class Terminal {
   private async end() {
     this.detach();
     clearTimeout(this.checking);
+    clearTimeout(this.watching);
     const { pty } = this;
     if (pty) {
       // 有输出没读完时，程序退出会卡在关闭终端这一步。
