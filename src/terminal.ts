@@ -23,6 +23,7 @@ export interface TerminalOptions {
   rows: number;
   /** 网页超过这么久没有收下一条，就不再让程序等它。 */
   stallMs?: number;
+  onBusy: () => void;
 }
 
 /**
@@ -50,7 +51,7 @@ export class Terminal {
   private closing?: Promise<void>;
   private title = "";
   private program = "";
-  private busy = false;
+  busy = false;
   private exit: State["exit"];
 
   constructor(options: TerminalOptions, push: Push, notice = "") {
@@ -84,7 +85,7 @@ export class Terminal {
     pty.onData(data => this.output(data));
     pty.onExit(({ exitCode, signal }) => {
       this.pty = undefined;
-      this.busy = false;
+      this.setBusy(false);
       this.exit = { code: exitCode, signal: signal || undefined };
       this.changed();
     });
@@ -217,17 +218,24 @@ export class Terminal {
     this.changed();
   }
 
-  /** 输入输出之后看一次前台程序，用于标题和关闭确认。 */
+  private setBusy(busy: boolean) {
+    if (busy === this.busy) return;
+    this.busy = busy;
+    if (!this.closing) this.options.onBusy();
+  }
+
+  /** 断开面板后仍跟踪前台程序，静默退出时也要解除忙碌。 */
   private check() {
-    if (!this.stream || this.checking) return;
+    if (!this.pty || this.closing || this.checking) return;
     this.checking = setTimeout(async () => {
       const { pty } = this;
       const busy = !!pty && await foreground(pty.pid) !== pty.pid;
       this.checking = undefined;
-      if (this.pty !== pty) return;
+      if (this.pty !== pty || this.closing) return;
+      if (busy) this.check();
       const program = busy ? pty!.process : "";
       if (busy === this.busy && program === this.program) return;
-      this.busy = busy;
+      this.setBusy(busy);
       this.program = program;
       this.changed();
     }, 300);

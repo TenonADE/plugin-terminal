@@ -20,7 +20,10 @@ const panels = new Map<string, Panel>();
 const terminals = new Map<string, Terminal>();
 const abandoned = new Map<string, NodeJS.Timeout>();
 
-const keepAlive = () => send({ jsonrpc: "2.0", method: "keepAlive", params: { active: terminals.size > 0 } });
+function keepAlive() {
+  const busy = [...terminals.values()].some(terminal => terminal.busy);
+  send({ jsonrpc: "2.0", method: "keepAlive", params: { active: terminals.size > 0, busy } });
+}
 
 function close(terminal: Terminal) {
   clearTimeout(abandoned.get(terminal.id));
@@ -54,7 +57,7 @@ function start(streamId: string, panel: Panel, cols: number, rows: number) {
   if (!panel.terminal) {
     if (!existsSync(cwd!)) throw new Error(text("文件夹不存在：", "Folder not found: ") + cwd);
     const notice = panel.returning ? text("之前的终端已经结束，这是新开的。", "The previous terminal has ended. This is a new one.") : "";
-    panel.terminal = new Terminal({ cwd: cwd!, sessionId, cols, rows }, push, notice);
+    panel.terminal = new Terminal({ cwd: cwd!, sessionId, cols, rows, onBusy: keepAlive }, push, notice);
     terminals.set(panel.terminal.id, panel.terminal);
     keepAlive();
   }

@@ -127,6 +127,25 @@ test("在任务目录启动登录 shell，去掉内部变量，尺寸同步，�
   assert.equal(await host.file("size3"), "24 80");
 });
 
+test("空闲终端只保活，断开期间仍报告前台程序的开始和结束", async t => {
+  const host = setup(t);
+  const latest = () => host.log.flatMap(m => "method" in m && m.method === "keepAlive" ? [m.params] : []).at(-1);
+  const terminalId = await host.ready("a");
+  assert.deepEqual(latest(), { active: true, busy: false });
+  await host.ready("b");
+  host.type("a", "echo HISTORY; sleep 2\r");
+  host.close("a", "detached");
+  await until(() => latest()?.busy, "busy while detached");
+  host.close("b", "closed");
+  await until(() => latest()?.busy === false, "idle while detached");
+  assert.equal(latest()?.active, true);
+  host.open("c", { terminalId });
+  await host.has("c", "HISTORY");
+  assert.equal(host.states.get("c")!.terminalId, terminalId);
+  host.close("c", "closed");
+  await until(() => latest()?.active === false, "released");
+});
+
 test("断开后继续运行，接回时恢复画面和模式，不能接到别的任务", async t => {
   const host = setup(t);
   const terminalId = await host.ready("a");
@@ -179,7 +198,8 @@ test("关闭标签结束整个终端，忽略挂断信号的程序也不残留",
   host.close("b", "closed");
   await until(() => !pids.some(alive), "all gone");
   const keep = host.log.flatMap(message => "method" in message && message.method === "keepAlive" ? [message.params.active] : []);
-  assert.deepEqual(keep, [true, false]);
+  assert.equal(keep[0], true);
+  assert.equal(keep.at(-1), false);
 });
 
 for (const how of ["shutdown", "断开管道"]) {
