@@ -2,8 +2,8 @@
   "id": "terminal",
   "name": { "zh": "终端", "en": "Terminal" },
   "description": {
-    "zh": "在任务使用的文件夹里打开终端，自己运行命令。",
-    "en": "Open a terminal in the folder a task uses and run commands yourself."
+    "zh": "在对话使用的文件夹里打开终端，自己运行命令。",
+    "en": "Open a terminal in the folder a chat uses and run commands yourself."
   },
   "version": "0.1.0",
   "api": 1,
