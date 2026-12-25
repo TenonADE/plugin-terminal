@@ -295,6 +295,8 @@ test("终端 · daemon 用 Electron 自带的 Node 运行，窄窗口和英文�
       await expect(label).toHaveAttribute("aria-label", "Terminal input");
       const english = await start();
       await app().evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setContentSize(800, 640));
+      // 放不下三栏时先收起右侧边栏，点开后终端还在。
+      await english.getByRole("button", { name: "Right sidebar" }).click();
       const frame = english.getByRole("complementary").locator("iframe").first().contentFrame();
       await expect(frame.getByRole("button", { name: "Find" })).toBeVisible();
       await frame.getByRole("button", { name: "Restart" }).click();
@@ -327,13 +329,14 @@ test("终端 · 已配对的电脑，远端重启后重新开始", async () => {
       const { name, link } = tenon(remote, "pair");
       const url = new URL(link);
       url.searchParams.set("addr", `127.0.0.1:${port}`);
-      await page.getByRole("button", { name: "添加电脑", exact: true }).click();
+      await page.getByRole("button", { name: /^远程连接/ }).click();
+      await page.getByRole("menuitem", { name: "添加电脑", exact: true }).click();
       await page.getByLabel("配对链接", { exact: true }).fill(url.toString());
       await page.getByRole("button", { name: "配对并连接" }).click();
       const group = nav.getByRole("group", { name });
       await expect(group).toContainText("remote");
       await page.getByRole("button", { name: `${name} 的更多操作` }).click();
-      await page.getByRole("menuitem", { name: "在这台电脑上新建任务" }).click();
+      await page.getByRole("menuitem", { name: "在这台电脑上新建对话" }).click();
       await page.keyboard.press("Meta+Backslash");
       await sidebar(page).getByRole("button", { name: "终端" }).click();
       await shows(page, /remote ❯/);
