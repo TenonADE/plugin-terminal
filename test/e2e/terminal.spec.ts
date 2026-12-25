@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { hostname } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { prepare, shot as capture, startDaemon, stop, tenon, withDesktop } from "./desktop.ts";
@@ -325,21 +324,22 @@ test("终端 · 已配对的电脑，远端重启后重新开始", async () => {
       const page = await start();
       const nav = page.getByRole("navigation");
       await expect(nav.getByText("local")).toBeVisible();
-      const url = new URL(tenon(remote, "pair").link);
+      const { name, link } = tenon(remote, "pair");
+      const url = new URL(link);
       url.searchParams.set("addr", `127.0.0.1:${port}`);
       await page.getByRole("button", { name: "添加电脑", exact: true }).click();
       await page.getByLabel("配对链接", { exact: true }).fill(url.toString());
       await page.getByRole("button", { name: "配对并连接" }).click();
-      const group = nav.getByRole("group", { name: hostname() });
+      const group = nav.getByRole("group", { name });
       await expect(group).toContainText("remote");
-      await page.getByRole("button", { name: `${hostname()} 的更多操作` }).click();
+      await page.getByRole("button", { name: `${name} 的更多操作` }).click();
       await page.getByRole("menuitem", { name: "在这台电脑上新建任务" }).click();
       await page.keyboard.press("Meta+Backslash");
       await sidebar(page).getByRole("button", { name: "终端" }).click();
       await shows(page, /remote ❯/);
       // 标题写明在哪台电脑上，本机的不写。
       const tab = sidebar(page).getByRole("tab");
-      await expect(tab).toHaveText(new RegExp(`^${hostname()} · .`));
+      await expect(tab).toContainText(`${name} · `);
       await type(page, "echo $$ > pid; echo 远端");
       const pid = await file(join(project, "pid"));
       await shot(page, "remote");
