@@ -4,13 +4,14 @@ import { once } from "node:events";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer, type Socket } from "node:net";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { _electron, type ElectronApplication, type Page } from "@playwright/test";
+import { _electron, type ElectronApplication, type Page } from "../../../../desktop/node_modules/@playwright/test/index.mjs";
 
-const desktop = resolve("../../desktop");
-const cli = resolve("../../daemon/dist/cli.js");
+const desktop = resolve(import.meta.dirname, "../../../../desktop");
+const cli = resolve(import.meta.dirname, "../../../../daemon/dist/cli.js");
 const electronPath: string = createRequire(join(desktop, "package.json"))("electron");
-export const shots = "/tmp/tn-w2-terminal";
+export const shots = join(tmpdir(), "tn-w2-terminal");
 
 export interface Runtime {
   /** 用 Electron 自带的 Node 运行 daemon，和安装包一致。 */
@@ -55,7 +56,7 @@ export async function shot(page: Page, name: string) {
 
 export async function withDesktop(run: (start: () => Promise<Page>, home: string, app: () => ElectronApplication) => Promise<void>) {
   // socket 路径不能超过 104 字节。
-  const home = realpathSync(mkdtempSync("/tmp/tn-te-"));
+  const home = realpathSync(mkdtempSync(join(tmpdir(), "tn-te-")));
   const connections = new Set<Socket>();
   const owner = createServer(socket => connections.add(socket));
   owner.listen(join(home, "owner.sock"));

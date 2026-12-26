@@ -10,7 +10,7 @@
     "typecheck": "tsc && tsc -p ui && tsc -p test/e2e",
     "test": "node build.mjs && node --test test/*.test.ts",
     "build": "node build.mjs",
-    "e2e": "pnpm build && playwright test -c test/e2e"
+    "e2e": "pnpm build && cd ../../desktop && pnpm exec playwright test -c ../plugins/terminal/test/e2e"
   },
   "dependencies": {
     "@xterm/addon-fit": "0.11.0",
@@ -24,7 +24,6 @@
     "node-pty": "1.1.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1",
     "@tenonade/protocol": "link:../../protocol/ts",
     "@types/node": "24.19.5",
     "esbuild": "0.27.4",
