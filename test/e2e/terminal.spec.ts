@@ -291,7 +291,8 @@ test("终端 · daemon 用 Electron 自带的 Node 运行，窄窗口和英文�
       const label = page.locator("aside iframe").contentFrame().locator(".xterm-helper-textarea");
       await expect(label).toHaveAttribute("aria-label", "终端输入");
       await page.getByRole("button", { name: "设置", exact: true }).click();
-      await page.locator("select").filter({ hasText: "English" }).selectOption({ label: "English" });
+      await page.getByRole("combobox", { name: "语言" }).click();
+      await page.locator('[data-open] [role="listbox"]').getByRole("option", { name: "English", exact: true }).click();
       await expect(label).toHaveAttribute("aria-label", "Terminal input");
       const english = await start();
       await app().evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setContentSize(800, 640));
