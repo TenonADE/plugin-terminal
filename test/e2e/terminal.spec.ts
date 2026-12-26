@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "../../../../desktop/node_modules/@playwright/test/index.mjs";
 import { prepare, shot as capture, startDaemon, stop, tenon, withDesktop } from "./desktop.ts";
 
 const sidebar = (page: Page) => page.getByRole("complementary", { name: "右侧边栏" });
@@ -10,7 +10,7 @@ const web = (page: Page) => body(page).frameLocator("iframe");
 const input = (page: Page) => web(page).locator(".xterm-helper-textarea");
 
 function install(home: string) {
-  tenon(home, "plugin", "install", resolve("package"), "--yes");
+  tenon(home, "plugin", "install", resolve(import.meta.dirname, "../../package"), "--yes");
   tenon(home, "plugin", "enable", "terminal");
 }
 

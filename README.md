@@ -36,7 +36,7 @@ tenon plugin install ./package
 
 原生文件用 N-API，系统 Node 24 和 Electron 自带的 Node（`ELECTRON_RUN_AS_NODE=1`）都能加载。它们不能放进 asar，签名时要一并签上。
 
-`pnpm test` 直接运行 `package/` 里的产物。`pnpm e2e` 另需同级的 `daemon/` 和 `desktop/` 已构建，在真实桌面端里跑完整流程，截图放在 `/tmp/tn-w2-terminal/`。
+`pnpm test` 直接运行 `package/` 里的产物。`pnpm e2e` 另需同级的 `daemon/` 和 `desktop/` 已构建，使用 desktop 的 Playwright 在真实桌面端里跑完整流程，截图放在系统临时目录下的 `tn-w2-terminal/`。并行跑多份测试时，给每份设置不同的 `TMPDIR`。
 
 ## 实现要点
 
