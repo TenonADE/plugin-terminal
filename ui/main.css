@@ -8,7 +8,7 @@ header { display: flex; align-items: center; gap: 2px; flex: none; height: 32px;
 /* 路径从左边省略，留下最有用的末尾几级。 */
 #cwd { flex: 1; min-width: 0; overflow: hidden; direction: rtl; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--tn-text-tertiary); }
 
-main { flex: 1; min-height: 0; overflow: hidden; padding: 8px 0 8px 12px; }
+main { background: var(--tn-surface-app); flex: 1; min-height: 0; overflow: hidden; padding: 8px 0 8px 12px; }
 #screen { height: 100%; }
 /* 输入法组字默认是黑底白字，改成跟随主题，用下划线区分。 */
 .xterm .composition-view { color: var(--tn-text-primary); background: var(--tn-surface-app); text-decoration: underline; text-underline-offset: 2px; }
