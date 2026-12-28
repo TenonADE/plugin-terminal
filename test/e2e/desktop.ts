@@ -62,7 +62,7 @@ export async function withDesktop(run: (start: () => Promise<Page>, home: string
   owner.listen(join(home, "owner.sock"));
   await once(owner, "listening");
   mkdirSync(join(home, "profile"));
-  writeFileSync(join(home, "profile/settings.json"), JSON.stringify({ language: "zh", theme: { appearance: "light" } }));
+  writeFileSync(join(home, "profile/settings.json"), JSON.stringify({ language: "zh", theme: { appearance: "light" }, onboarded: true }));
   let app: ElectronApplication | undefined;
   async function start() {
     await app?.close();
