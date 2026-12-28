@@ -16,10 +16,18 @@ await cp("ui/index.html", `${out}/ui/index.html`);
 await cp("tenon-plugin.json", `${out}/tenon-plugin.json`);
 await cp("LICENSE", `${out}/LICENSE`);
 
-const native = `${out}/prebuilds/darwin-arm64`;
-await cp("node_modules/node-pty/prebuilds/darwin-arm64", native, { recursive: true });
-// npm 包里的辅助程序没有执行权限。
-await chmod(`${native}/spawn-helper`, 0o755);
+const platform = `${process.platform}-${process.arch}`;
+const native = `${out}/prebuilds/${platform}`;
+await cp(`node_modules/node-pty/prebuilds/${platform}`, native, { recursive: true });
+if (process.platform === "win32") {
+  // node-pty 在运行中按文件名启动 worker 和子进程，esbuild 不会自动带上。
+  await writeFile(`${out}/dist/package.json`, '{"type":"commonjs"}');
+  for (const file of ["worker/conoutSocketWorker.js", "shared/conout.js"]) {
+    await cp(`node_modules/node-pty/lib/${file}`, `${out}/dist/${file}`);
+  }
+} else {
+  await chmod(`${native}/spawn-helper`, 0o755);
+}
 
 // 列出实际打包进来的每个依赖的许可证。
 const packages = new Set(results.flatMap(({ metafile }) => Object.keys(metafile.inputs))
