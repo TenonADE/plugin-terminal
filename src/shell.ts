@@ -17,14 +17,23 @@ export function shellEnvironment(source: NodeJS.ProcessEnv) {
 }
 
 export function openShell(cwd: string, cols: number, rows: number) {
-  return spawn(userInfo().shell || "/bin/zsh", ["-l"], {
+  const windows = process.platform === "win32";
+  return spawn(windows ? (process.env.ComSpec || "cmd.exe") : (userInfo().shell || "/bin/zsh"), windows ? [] : ["-l"], {
     name: "xterm-256color", cwd, cols, rows, env: shellEnvironment(process.env),
+    ...(windows && { useConptyDll: true }),
   });
 }
 
 /** 终端当前的前台进程组。等于 shell 自己的 pid 时，没有程序在运行。 */
 export function foreground(pid: number) {
   return new Promise<number>(resolve => {
+    if (process.platform === "win32") {
+      // 控制台里 shell 的子进程还没退出时，关闭终端仍要提示。
+      execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
+        `Get-CimInstance Win32_Process -Filter 'ParentProcessId=${pid}' | Select-Object -First 1 -ExpandProperty ProcessId`],
+        { windowsHide: true, timeout: 3000 }, (error, out) => resolve(error ? -1 : Number(out) || pid));
+      return;
+    }
     execFile("/bin/ps", ["-o", "tpgid=", "-p", String(pid)], (_error, stdout) => resolve(Number(stdout) || pid));
   });
 }

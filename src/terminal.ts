@@ -255,7 +255,8 @@ export class Terminal {
     if (pty) {
       // 有输出没读完时，程序退出会卡在关闭终端这一步。
       pty.resume();
-      await hangUp(pty.pid);
+      if (process.platform === "win32") pty.kill();
+      else await hangUp(pty.pid);
     }
     this.screen.dispose();
   }
