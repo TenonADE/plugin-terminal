@@ -10,3 +10,8 @@ export const words = {
     exited: "Terminal exited", code: (code: number) => `exit code ${code}`, signal: (signal: number) => `ended by signal ${signal}`, restart: "Restart",
   },
 };
+
+export const mobileWords = {
+  zh: { select: "选字", paste: "粘贴", hint: "长按此处粘贴", done: "完成", directions: ["左", "上", "下", "右"] },
+  en: { select: "Select", paste: "Paste", hint: "Touch and hold to paste", done: "Done", directions: ["Left", "Up", "Down", "Right"] },
+};
