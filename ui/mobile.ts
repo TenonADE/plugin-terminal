@@ -77,7 +77,7 @@ function apply(env: PanelEnvironment) {
   // 手机 token 是 rgba，桌面选区使用的十六进制后缀不适用。
   term.options = {
     fontFamily: theme["--tn-font-mono"], fontSize: parseFloat(theme["--tn-type-code"]),
-    lineHeight: Number(theme["--tn-type-code-line"]),
+    lineHeight: 1.25,
     theme: {
       ...terminalTheme(env), selectionBackground: theme["--tn-surface-selected"],
       scrollbarSliderBackground: theme["--tn-border-strong"],
