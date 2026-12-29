@@ -27,7 +27,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 tenon plugin install ./package
 ```
 
-手机端在本目录运行 `node build-mobile.mjs` 生成 `../../mobile/assets/terminal.html`，随 mobile 仓提交。运行 `node build-mobile.mjs --check` 核对。手机入口、输入和样式在 `ui/mobile.ts`、`ui/mobile-input.ts` 和 `ui/mobile.css`。使用 xterm 的 DOM 渲染器，复用桌面工具栏、翻译和终端配色。输入只取键盘事件、输入法提交和用户粘贴，避免把 xterm 自动生成的终端应答传给 shell。仅可见的 HTTP(S) 网址经点击交给 App 校验。
+手机端在本目录运行 `node build-mobile.mjs` 生成 `../../mobile/assets/terminal.html`，随 mobile 仓提交。运行 `node build-mobile.mjs --check` 核对。手机入口、输入和样式在 `ui/mobile.ts`、`ui/mobile-input.ts` 和 `ui/mobile.css`。使用 xterm 的 DOM 渲染器，复用桌面工具栏、翻译和终端配色。输入取自键盘事件、输入法提交和用户粘贴。另外只转发 xterm 对光标位置、终端类型和模式查询的应答，否则等应答的程序会卡住。仅可见的 HTTP(S) 网址经点击交给 App 校验。
 
 `package/` 是完整的安装目录：
 

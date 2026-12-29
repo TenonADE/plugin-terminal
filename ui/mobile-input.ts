@@ -1,5 +1,9 @@
 export const keys = { Esc: "\x1b", Tab: "\t", Ctrl: "", "←": "\x1b[D", "↑": "\x1b[A", "↓": "\x1b[B", "→": "\x1b[C" };
 
+/** 程序查询光标位置、终端类型和模式时 xterm 给出的应答，不含按键和焦点报告。 */
+export const isReply = (data: string) => data[0] === "\x1b" &&
+  /^(?:\[\??\d+;\d+(?:;\d+)?R|\[0n|\[[?>][\d;]*c|\[\??\d+;\d+\$y|P[01]\$r.*)$/s.test(data.slice(1));
+
 export class ControlKey {
   pressed = false;
 

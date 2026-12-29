@@ -5,7 +5,7 @@ import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
 import type { FromPage, State, ToPage } from "../src/messages.ts";
-import { chunks, ControlKey, keys, pasted } from "./mobile-input.ts";
+import { chunks, ControlKey, isReply, keys, pasted } from "./mobile-input.ts";
 import { mobileWords, words } from "./text.ts";
 import { terminalTheme } from "./theme.ts";
 
@@ -116,7 +116,11 @@ function keyboard() {
   });
   area.addEventListener("blur", () => document.body.classList.remove("typing"));
 
-  // onData 混有程序查询的自动应答和焦点报告。只转发键盘、已提交的输入法文字和用户粘贴。
+  // 软键盘不能只靠 onData，按键、输入法和粘贴在下面单独处理。
+  // 面板打开时由网页应答程序的查询，不应答的话 fzf、Codex 这类程序会一直等。
+  term.onData(data => {
+    if (state && !state.exit && isReply(data)) send({ type: "input", data });
+  });
   term.attachCustomKeyEventHandler(event => !event.isComposing && event.keyCode !== 229);
   term.onKey(({ domEvent, key }) => {
     domEvent.preventDefault();
