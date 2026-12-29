@@ -118,11 +118,15 @@ function keyboard() {
 
   // 软键盘不能只靠 onData，按键、输入法和粘贴在下面单独处理。
   // 面板打开时由网页应答程序的查询，不应答的话 fzf、Codex 这类程序会一直等。
+  // Shift+F3 和光标应答长得一样，onKey 已经发过的不再发。
+  let typed = "";
   term.onData(data => {
-    if (state && !state.exit && isReply(data)) send({ type: "input", data });
+    if (state && !state.exit && data !== typed && isReply(data)) send({ type: "input", data });
+    typed = "";
   });
   term.attachCustomKeyEventHandler(event => !event.isComposing && event.keyCode !== 229);
   term.onKey(({ domEvent, key }) => {
+    typed = key;
     domEvent.preventDefault();
     if (domEvent.isTrusted) input(key);
     reset();
