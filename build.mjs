@@ -18,14 +18,19 @@ await cp("LICENSE", `${out}/LICENSE`);
 
 const platform = `${process.platform}-${process.arch}`;
 const native = `${out}/prebuilds/${platform}`;
-await cp(`node_modules/node-pty/prebuilds/${platform}`, native, { recursive: true });
+if (process.platform === "linux") {
+  // node-pty 只发布 Mac 和 Windows 的预编译文件，Linux 使用本机编译的 N-API 模块。
+  await cp("node_modules/node-pty/build/Release/pty.node", `${native}/pty.node`);
+} else {
+  await cp(`node_modules/node-pty/prebuilds/${platform}`, native, { recursive: true });
+}
 if (process.platform === "win32") {
   // node-pty 在运行中按文件名启动 worker 和子进程，esbuild 不会自动带上。
   await writeFile(`${out}/dist/package.json`, '{"type":"commonjs"}');
   for (const file of ["worker/conoutSocketWorker.js", "shared/conout.js"]) {
     await cp(`node_modules/node-pty/lib/${file}`, `${out}/dist/${file}`);
   }
-} else {
+} else if (process.platform === "darwin") {
   await chmod(`${native}/spawn-helper`, 0o755);
 }
 
