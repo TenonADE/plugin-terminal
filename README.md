@@ -36,6 +36,8 @@ tenon plugin install ./package
 | `dist/main.mjs` | 插件进程，单文件 |
 | `ui/` | 面板网页 |
 | `prebuilds/darwin-arm64/` | node-pty 的 N-API 预编译文件和辅助程序 `spawn-helper`，后者必须保留执行权限 |
+| `prebuilds/win32-x64/` | Windows 的 ConPTY 原生文件，配套 worker 和共享模块放在 `dist/` |
+| `prebuilds/linux-x64/pty.node` | WSL2 使用的 Linux 终端模块。安装依赖时由 node-gyp 编译，需要 Python、make 和 C++ 编译器 |
 | `THIRD-PARTY-LICENSES` | 打包进来的依赖的许可证 |
 
 原生文件用 N-API，系统 Node 24 和 Electron 自带的 Node（`ELECTRON_RUN_AS_NODE=1`）都能加载。它们不能放进 asar，签名时要一并签上。
