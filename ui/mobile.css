@@ -19,7 +19,9 @@ svg { width: var(--tn-size-icon-toolbar); fill: none; stroke: currentColor; stro
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #cwd { direction: rtl; text-align: left; font-family: var(--tn-font-mono) }
-input, header textarea { flex: 1; min-width: 0; font-size: max(1rem, var(--tn-type-ui)); outline: none; resize: none }
+input, header textarea { flex: 1; min-width: 0; padding-inline: var(--tn-space-12); font-size: max(1rem, var(--tn-type-ui)); background: var(--tn-wall-input, var(--tn-surface-field)); resize: none }
+input:focus, header textarea:focus { outline: 2px solid var(--tn-accent-focus); outline-offset: -2px }
+input::placeholder, header textarea::placeholder { color: var(--tn-text-tertiary) }
 header textarea { height: 44px; line-height: 44px }
 output { flex: 0 1 auto; max-width: 30% }
 main { position: relative; flex: 1; min-height: 0; margin-inline: var(--tn-space-4); overflow: hidden }
